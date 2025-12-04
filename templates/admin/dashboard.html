@@ -1,0 +1,101 @@
+<!-- templates/admin/dashboard.html -->
+{% extends "base.html" %}
+
+{% block title %}Admin Dashboard - AyudaBesh{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/admin_dashboard.css') }}">
+{% endblock %}
+
+{% block content %}
+<div style="position: fixed; top: 0; left: 0; right: 0; bottom: 0; overflow: hidden;">
+<div class="admin-dashboard">
+    <header class="dashboard-header">
+        <div style="display: flex; align-items: center; gap: 10px;">
+            <img src="{{ url_for('static', filename='images/logo.png') }}" alt="Logo" class="logo" onerror="this.style.display='none'">
+            <span style="font-size: 1.2rem; font-weight: bold; color: #333;">AyudaBesh</span>
+        </div>
+        <button class="logout-button" onclick="logout()">Logout</button>
+    </header>
+
+    <aside class="sidebar">
+        <nav class="sidebar-nav">
+            <a href="/admin/dashboard" class="nav-item active">Dashboard</a>
+            <a href="/admin/provider-verification" class="nav-item">Providers</a>
+            <a href="/admin/dispute-management" class="nav-item">Disputes</a>
+            <a href="/admin/reports" class="nav-item">Reports</a>
+        </nav>
+    </aside>
+
+    <main class="dashboard-main">
+        <!-- Provider Verification -->
+        <div class="dashboard-card provider-verification">
+            <h2>Provider Verification</h2>
+            <p>Review and verify service provider applications. Manage provider accounts and ensure quality service standards.</p>
+            <button class="card-button" onclick="window.location.href='/admin/provider-verification'">Go to Provider Verification</button>
+        </div>
+
+        <!-- Dispute Management -->
+        <div class="dashboard-card dispute-management">
+            <h2>Dispute Management</h2>
+            <p>Handle customer-provider disputes, resolve conflicts, and ensure fair resolution for all parties involved.</p>
+            <button class="card-button" onclick="window.location.href='/admin/dispute-management'">Go to Dispute Management</button>
+        </div>
+
+        <!-- Reports -->
+        <div class="dashboard-card reports">
+            <h2>Reports</h2>
+            <ul class="stats-list">
+                <li>Total Bookings: <span id="totalBookings" class="stat-value">0</span></li>
+                <li>Active Providers: <span id="activeProviders" class="stat-value">0</span></li>
+                <li>Total Customers: <span id="totalCustomers" class="stat-value">0</span></li>
+                <li>Open Disputes: <span id="openDisputes" class="stat-value">0</span></li>
+            </ul>
+            <button class="card-button" onclick="window.location.href='/admin/reports'">Go to Reports</button>
+        </div>
+    </main>
+</div>
+
+<script>
+async function loadAdminData() {
+    const token = localStorage.getItem('token');
+    if (!token) {
+        console.error('No token found');
+        return;
+    }
+
+    try {
+        // Load dashboard statistics
+        const statsResponse = await fetch('/api/admin/dashboard/stats', {
+            headers: { 'Authorization': `Bearer ${token}` }
+        });
+
+        if (statsResponse.ok) {
+            const stats = await statsResponse.json();
+            document.getElementById('totalBookings').textContent = stats.total_bookings || 0;
+            document.getElementById('activeProviders').textContent = stats.active_providers || 0;
+            document.getElementById('totalCustomers').textContent = stats.total_customers || 0;
+            document.getElementById('openDisputes').textContent = stats.open_disputes || 0;
+        } else {
+            console.error('Failed to load stats:', statsResponse.status);
+            // Set defaults on error
+            document.getElementById('totalBookings').textContent = '0';
+            document.getElementById('activeProviders').textContent = '0';
+            document.getElementById('totalCustomers').textContent = '0';
+            document.getElementById('openDisputes').textContent = '0';
+        }
+    } catch (error) {
+        console.error('Error loading admin data:', error);
+        // Set defaults on error
+        document.getElementById('totalBookings').textContent = '0';
+        document.getElementById('activeProviders').textContent = '0';
+        document.getElementById('totalCustomers').textContent = '0';
+        document.getElementById('openDisputes').textContent = '0';
+    }
+}
+
+// Initialize
+document.addEventListener('DOMContentLoaded', loadAdminData);
+</script>
+</div>
+{% endblock %}
